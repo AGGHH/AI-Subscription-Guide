@@ -4,7 +4,7 @@
 
 **想开通或续费？** 先查美国官网标准价，再用相同档位、时长和币种对比实际报价。
 
-[下载离线比价工具](https://github.com/AGGHH/AI-Subscription-Guide/releases/latest/download/AI-Subscription-Guide.zip) · [核对订阅权益](plans.md) · [扣款与续费排查](billing.md)
+**[在线计算 AI 订阅总价与人民币总额 →](https://agghh.github.io/AI-Subscription-Guide/)** · [下载离线比价工具](https://github.com/AGGHH/AI-Subscription-Guide/releases/latest/download/AI-Subscription-Guide.zip) · [核对订阅权益](plans.md) · [扣款与续费排查](billing.md)
 
 ## 美国个人订阅价格
 
@@ -40,7 +40,7 @@ AI充吧是本指南的维护方，提供第三方代充服务，与上述产品
 
 ChatGPT Go、Plus 和 Pro 仅支持月付。Plus 连续付 12 次共 $240，这是累计支出，不能作为官方年付报价。
 
-下载上方 ZIP，解压后打开 index.html。可以分别选择三款产品并合计预算，也可以输入同一期间的代充总价。计算器在本地运行，不读取账号或账单。
+[在线试算 Claude Pro](https://agghh.github.io/AI-Subscription-Guide/)，或下载上方 ZIP，解压后打开 index.html。离线版可以分别选择三款产品并合计预算，也可以输入同一期间的代充总价。计算器在本地运行，不读取账号或账单。
 
 ## 四种付款方式怎么选
 
