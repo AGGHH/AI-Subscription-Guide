@@ -1,28 +1,49 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>订阅费用计算器 · AI充吧</title><link rel="icon" href="cat.png">
+<title>AI 订阅比价 · AI充吧</title><link rel="icon" href="cat.png">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#fff6df;color:#452716;font:16px/1.6 system-ui,sans-serif}main{width:min(94%,670px);margin:5vh auto}img{width:76px;float:right}small{color:#805537}h1{font-size:clamp(23px,5vw,34px);margin:4px 0 12px}section{padding:5%;background:#fffefa;border:1px solid #ecdcb7;border-radius:24px;box-shadow:0 6px #f1dfbd}label{display:block;font-weight:650}article{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px 0;border-bottom:1px solid #eee2cd}input,select,button{width:100%;border:1px solid #d8c7ae;background:white;border-radius:11px;padding:10px;font:inherit;color:inherit;margin-top:5px}button{cursor:pointer;background:#482918;color:white;font-weight:bold}output{display:block;background:#e6efb8;padding:18px;border-radius:15px;margin:20px 0 8px}b{font-size:22px}a{color:#643e20}
-</style><main><img src="cat.png" alt="充电猫"><small>AI充吧　/　离线工具</small><h1>月付还是年付？</h1>
-<p>填入同一币种的每期实付价。年付按整年预付，未用月份不折现。</p>
-<section><label>预计使用几个月<input id="months" type="number" min="1" max="120" value="8" required></label>
-<div id="rows"></div><output aria-live="polite"></output>
-<small>默认金额仅供演示。按续订价格不变计算，不保存输入。</small>
-<button type="button">清空金额</button></section><p><a href="https://r24.gptxxxuu.com/">AI充吧 · 商城</a>　<small>第三方订阅服务</small></p></main>
+*{box-sizing:border-box}body{margin:0;background:#fff6df;color:#452716;font:16px/1.6 system-ui,sans-serif}main{width:min(94%,690px);margin:4vh auto}img{width:74px;float:right}small{color:#805537}h1{font-size:clamp(22px,5vw,32px);margin:5px 0 18px}section{padding:5%;background:#fffefa;border:1px solid #ecdcb7;border-radius:24px;box-shadow:0 6px #f1dfbd}label{display:block;font-weight:650;margin-bottom:10px}input,select,a{width:100%;border:1px solid #d8c7ae;background:white;border-radius:11px;padding:10px;font:inherit;color:inherit;margin-top:4px}a{display:block;background:#482918;color:white;font-weight:bold;text-align:center;text-decoration:none;margin:18px 0 8px}output{display:block;background:#e6efb8;padding:16px;border-radius:15px;margin:16px 0}b{font-size:21px}#rows{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}select{min-width:0}p{margin:8px 0}@media(max-width:600px){#rows{display:block}}
+</style>
+<main><img src="cat.png" alt="充电猫"><small>AI充吧　/　2026.12.28 美国个人价</small>
+<h1>AI 订阅要花多少钱？</h1><section>
+<div id="rows"><label>连续使用月数<input id="m" type="number" min="1" max="120" value="11" required></label></div>
+<output aria-live="polite"></output>
+<label>同套餐、同期间的代充总价（美元，可选）<input type="number" id="quote" min="0" max="9999999" step="0.01" placeholder="其他币种请先换算成美元"></label>
+<div id="diff" aria-live="polite"></div>
+<a href="https://r24.gptxxxuu.com/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=subscription_guide&amp;utm_content=calculator">去 AI充吧查看代充报价 →</a>
+<small>AI充吧提供第三方服务。官网预算按标准价不变计算，不含税费及优惠。年付整年预付，跨年按整年续订。输入仅用于本地计算。</small></section></main>
 <script>
-function cost(price,period,months){
- return Math.round(price*100)*Math.ceil(months/period)
+const plans=[
+ ['ChatGPT / Codex',['Go',800],['Plus',2000],['Pro 100',10000],['Pro 200',20000],['Pro 500',50000]],
+ ['Gemini · Google AI',['Plus',499],['Pro',1999],['Ultra 5×',9999],['Ultra 20×',19999]],
+ ['Claude / Claude Code',['Pro',2000],['Pro',20000,12],['Max',10000],['Ultra',20000]]
+]
+function cost(plan,m){return plan?plan[1]*Math.ceil(m/(plan[2]||1)):0}
+const usd=c=>'$'+(c/100).toFixed(2)
+const rows=document.querySelector('#rows'),out=document.querySelector('output'),months=document.querySelector('#m'),quote=document.querySelector('#quote'),diff=document.querySelector('#diff')
+for(const [name,...items] of plans){
+ const label=document.createElement('label'),sel=document.createElement('select')
+ label.textContent=name
+ sel.add(new Option('不订阅','0'))
+ for(const [title,cents,period] of items)sel.add(new Option(title+' · '+usd(cents)+(period?'/年':'/月')))
+ label.append(sel);rows.append(label)
 }
-const rows=document.querySelector('#rows'),out=document.querySelector('output'),m=document.querySelector('#months')
-for(const [name,amount] of [['Codex',99],['Gemini',0],['Claude',0]]){
- rows.insertAdjacentHTML('beforeend','<article><label>'+name+'<input type="number" required min="0" step="0.01" max="9999999" value="'+amount+'"></label><label>计费周期<select><option value="1">月付</option><option value="12">年付</option></select></label></article>')
-}
+const inputs=[...rows.querySelectorAll('select')]
+inputs[2].selectedIndex=2
 function render(){
- if(document.querySelector(':invalid')){out.textContent='请填写 1 至 120 的整数月数和非负金额，金额最多两位小数。';return}
- let total=0
- for(const row of rows.children)total+=cost(+row.querySelector('input').value,+row.querySelector('select').value,+m.value)
- out.innerHTML='预计总支出　<b>'+(total/100).toFixed(2)+'</b><br>按实际使用期折算，每月 '+(total/100/m.value).toFixed(2)
+ diff.textContent=''
+ if(!months.validity.valid){out.textContent='请输入 1 到 120 的整数月数';return}
+ const n=Number(months.value),idx=inputs.map(el=>el.selectedIndex)
+ const sum=idx.reduce((s,j,i)=>s+(j?cost(plans[i][j],n):0),0)
+ out.innerHTML='<b>'+n+' 个月官网预算　'+usd(sum)+'</b>'
+ if(idx[2]===1||idx[2]===2){
+ const a=cost(plans[2][1],n),b=cost(plans[2][2],n)
+ out.innerHTML+='<p>Claude Pro 单项 · 月付累计 '+usd(a)+'，年付累计 '+usd(b)+'</p>'+(a===b?'两种方式持平':(a>b?'年付':'月付')+'省 '+usd(Math.abs(a-b)))
+ }
+ if(!quote.validity.valid){diff.textContent='请输入非负美元金额，最多两位小数。';return}
+ if(quote.value&&sum){
+ const gap=Math.round(100*Number(quote.value))-sum
+ diff.textContent=gap===0?'两者金额相同':('代充报价比官网预算'+(gap>0?'高 ':'低 ')+usd(Math.abs(gap)))
+ }
 }
-document.oninput=render
-document.querySelector('button').onclick=()=>{for(const el of rows.querySelectorAll('input'))el.value=0;render()}
-render()
+document.oninput=render;render()
 </script></html>
