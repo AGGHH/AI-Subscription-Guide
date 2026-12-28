@@ -1,0 +1,28 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>订阅费用计算器 · AI充吧</title><link rel="icon" href="cat.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff6df;color:#452716;font:16px/1.6 system-ui,sans-serif}main{width:min(94%,670px);margin:5vh auto}img{width:76px;float:right}small{color:#805537}h1{font-size:clamp(23px,5vw,34px);margin:4px 0 12px}section{padding:5%;background:#fffefa;border:1px solid #ecdcb7;border-radius:24px;box-shadow:0 6px #f1dfbd}label{display:block;font-weight:650}article{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px 0;border-bottom:1px solid #eee2cd}input,select,button{width:100%;border:1px solid #d8c7ae;background:white;border-radius:11px;padding:10px;font:inherit;color:inherit;margin-top:5px}button{cursor:pointer;background:#482918;color:white;font-weight:bold}output{display:block;background:#e6efb8;padding:18px;border-radius:15px;margin:20px 0 8px}b{font-size:22px}a{color:#643e20}
+</style><main><img src="cat.png" alt="充电猫"><small>AI充吧　/　离线工具</small><h1>月付还是年付？</h1>
+<p>填入同一币种的每期实付价。年付按整年预付，未用月份不折现。</p>
+<section><label>预计使用几个月<input id="months" type="number" min="1" max="120" value="8" required></label>
+<div id="rows"></div><output aria-live="polite"></output>
+<small>默认金额仅供演示。按续订价格不变计算，不保存输入。</small>
+<button type="button">清空金额</button></section><p><a href="https://r24.gptxxxuu.com/">AI充吧 · 商城</a>　<small>第三方订阅服务</small></p></main>
+<script>
+function cost(price,period,months){
+ return Math.round(price*100)*Math.ceil(months/period)
+}
+const rows=document.querySelector('#rows'),out=document.querySelector('output'),m=document.querySelector('#months')
+for(const [name,amount] of [['Codex',99],['Gemini',0],['Claude',0]]){
+ rows.insertAdjacentHTML('beforeend','<article><label>'+name+'<input type="number" required min="0" step="0.01" max="9999999" value="'+amount+'"></label><label>计费周期<select><option value="1">月付</option><option value="12">年付</option></select></label></article>')
+}
+function render(){
+ if(document.querySelector(':invalid')){out.textContent='请填写 1 至 120 的整数月数和非负金额，金额最多两位小数。';return}
+ let total=0
+ for(const row of rows.children)total+=cost(+row.querySelector('input').value,+row.querySelector('select').value,+m.value)
+ out.innerHTML='预计总支出　<b>'+(total/100).toFixed(2)+'</b><br>按实际使用期折算，每月 '+(total/100/m.value).toFixed(2)
+}
+document.oninput=render
+document.querySelector('button').onclick=()=>{for(const el of rows.querySelectorAll('input'))el.value=0;render()}
+render()
+</script></html>
